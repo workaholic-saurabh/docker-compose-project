@@ -1,0 +1,42 @@
+networks:
+  frontend:
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
+  backend:
+    ipam:
+      config:
+        - subnet: 192.168.11.0/24
+
+volumes:
+  testvol:
+
+services:
+  web:
+    image: nginx
+    networks:
+      - frontend
+    ports:
+      - "8001:80"
+    depends_on:
+      - database
+    volumes:
+      - testvol:/usr/share/nginx/html
+
+  application:
+    image: nginx
+    networks:
+      - frontend
+      - backend
+
+  database:
+    image: mysql
+    networks:
+      - backend
+    volumes:
+      - /storage:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: redhat
+      MYSQL_USER: saurabh
+      MYSQL_PASSWORD: redhat
+
